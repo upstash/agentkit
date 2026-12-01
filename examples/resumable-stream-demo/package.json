@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.126",
-    "@ai-sdk/react": "^4.0.190",
+    "@ai-sdk/react": "^4.0.191",
     "@upstash/agentkit-resumable-stream": "workspace:*",
     "@upstash/redis": "^1.41.0",
-    "ai": "7.0.185",
+    "ai": "7.0.186",
     "next": "16.2.9",
     "react": "19.2.6",
     "react-dom": "19.2.6",
