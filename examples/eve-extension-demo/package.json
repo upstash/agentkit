@@ -14,12 +14,12 @@
     "typecheck": "tsc"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.127",
+    "@ai-sdk/openai": "^4.0.128",
     "@upstash/agentkit-eve-extension": "workspace:*",
     "@upstash/redis": "^1.41.0",
     "@vercel/connect": "2.9.1",
-    "ai": "7.0.187",
-    "eve": "1.6.1",
+    "ai": "7.0.188",
+    "eve": "1.7.0",
     "zod": "4.4.3"
   },
   "devDependencies": {
