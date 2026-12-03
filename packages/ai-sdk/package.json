@@ -51,10 +51,10 @@
     "zod": "^3.23.8 || ^4"
   },
   "devDependencies": {
-    "@ai-sdk/openai": "^4.0.127",
+    "@ai-sdk/openai": "^4.0.128",
     "@ai-sdk/provider": "^4.0.40",
     "@upstash/redis": "^1.41.0",
-    "ai": "7.0.187",
+    "ai": "7.0.188",
     "dotenv": "^16.4.5"
   },
   "peerDependencies": {
