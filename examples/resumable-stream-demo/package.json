@@ -10,11 +10,11 @@
     "e2e": "vitest run --config e2e/vitest.config.ts"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.128",
-    "@ai-sdk/react": "^4.0.193",
+    "@ai-sdk/openai": "^4.0.129",
+    "@ai-sdk/react": "^4.0.195",
     "@upstash/agentkit-resumable-stream": "workspace:*",
     "@upstash/redis": "^1.41.0",
-    "ai": "7.0.188",
+    "ai": "7.1.0",
     "next": "16.2.9",
     "react": "19.2.6",
     "react-dom": "19.2.6",
