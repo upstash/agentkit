@@ -19,13 +19,16 @@ embeddings — keep that in mind when naming/among scoring. The one exception is
 | `@upstash/agentkit-ai-sdk` (`packages/ai-sdk`) | Vercel AI SDK adapter. |
 | `@upstash/agentkit-eve` (`packages/eve`) | Eve framework adapter. Depends on the ai-sdk package. |
 | `@upstash/agentkit-tanstack-ai` (`packages/tanstack-ai`) | TanStack AI backends: persistence stores, `StreamDurability`, `LockStore`, `MemoryAdapter`, middlewares, search tools. |
+| `@upstash/agentkit-resumable-stream` (`packages/resumable-stream`) | Upstash provider for `resumable-stream/generic`: HTTP publisher/subscriber (JSON envelope, splits large messages, ordered per-channel publish queue, never rejects), `requestStop`/`createStopSignal`. No context wrapper: apps call `createResumableStreamContext` from `resumable-stream/generic` with our publisher and subscriber. Depends only on `@upstash/redis`; `resumable-stream >=2.2.10` is a peer. Tested against real Redis only. |
 | `@upstash/agentkit-eve-extension` (`packages/eve-extension`) | AgentKit as a mountable **eve extension** (eve ≥0.24): one `agent/extensions/<ns>.ts` file composes memory tools, search tools, a chat-history hook, and an instructions fragment under `<ns>__*`. |
 | `@upstash/mcp-toolkit` (`packages/mcp-toolkit`) | Durable building blocks for the official `@modelcontextprotocol/server` v2: `/tasks` (**long-running MCP tools** — native MCP Tasks for clients that declare the extension, else start + `task_status` + `task_cancel`) and `/events` (**MCP Events**, webhook delivery). `/tasks` and `/events` are generic (the `McpTasks` / `McpEvents` classes, interfaces, memory backends); every Upstash backend for both is in `/upstash` (no `/tasks/upstash`, no `/events/upstash`). `@upstash/redis`, `@upstash/qstash` and `@upstash/workflow` are regular dependencies (the package "just works"); only `@modelcontextprotocol/server` is a peer. Renamed from `@upstash/mcp-tasks` before its first release. **Not an `agentkit-*` package** — separate name, versioned independently (the changesets `linked` glob only covers `@upstash/agentkit-*`), and it depends on none of the others. |
 | `upstash-hermes-memory` (`python/hermes-memory`, **PyPI**) | Hermes Agent memory provider (`UpstashMemoryProvider`, entry point `hermes_agent.memory_providers: upstash`) plus Python ports of `AgentMemory` / `ChatHistory` that write the TS keys and indexes byte for byte. See **Python packages** below. |
 
 Examples (`examples/`): `ai-sdk-demo` (hand-written Next.js), `eve-demo` (a real `eve` CLI scaffold),
-`eve-extension-demo` (a minimal eve scaffold that mounts the extension), and `mcp-toolkit-demo`
-(Next.js; the MCP server plus a browser client that shows the JSON-RPC wire log).
+`eve-extension-demo` (a minimal eve scaffold that mounts the extension), `mcp-toolkit-demo`
+(Next.js; the MCP server plus a browser client that shows the JSON-RPC wire log), and
+`resumable-stream-demo` (Next.js; the AI SDK resume-streams guide on `@upstash/agentkit-resumable-stream`,
+with a stop route; scripted `ai/test` model without `OPENAI_API_KEY`).
 `langchain` was **removed** — don't reintroduce it. A first `tanstack-ai` adapter was removed in June 2026
 (it only wrapped memory + a model cache); the current `packages/tanstack-ai` is a different package that
 implements TanStack AI's own backend contracts (see its section below) — keep it.
@@ -434,11 +437,29 @@ implements TanStack AI's own backend contracts (see its section below) — keep 
 - **Removed entirely:** the model cache (`ModelCache`/`SemanticCache`, `cachedModel`, `modelCacheMiddleware`),
   Telemetry, the generic Sandbox (sandbox is eve-only), and dead core exports `ChatMessage`/`Logger`/`noopLogger`.
 
-## Lua scripts: always `allow-key-locking`
+## Lua scripts: named, and always `allow-key-locking`
 
-- **Every `EVAL` script starts with `#!lua flags=allow-key-locking` on its very first line** (same as
-  `@upstash/ratelimit` since #154). Upstash then locks only the keys the script declares instead of the
-  whole database. The price: **every key a script touches must be in `KEYS`** — a key built or read
+- **No script source carries a shebang; the scripts helper adds it.** Scripts are defined with `lua(name,
+  body)` and run through a script runner (`createScriptRunner` in `packages/sdk/src/scripts.ts`, used
+  by tanstack-ai via `src/scripts.ts` and by eve; mcp-toolkit has its own copy in
+  `src/shared/scripts.ts` because it depends on no agentkit package; Python in
+  `upstash_hermes_memory/_scripts.py`). The runner sends `#!lua script_name=<package>-<lang>-<name>
+  flags=allow-key-locking` on the first line, e.g. `agentkit-tanstack-ai-js-lock_acquire`, so
+  Upstash's script stats can tell which SDK script ran (same scheme as `@upstash/ratelimit`'s
+  `ratelimit-js-<script>`). Names are unique per package and checked by each package's
+  `scripts.test.ts`; the server truncates names at 100 bytes.
+- **`enableUpstashScriptFlags`** on every store that runs scripts (same option as
+  `@upstash/ratelimit`): unset = send the flags, and if the server rejects them (Redis 7+/Valkey
+  "shebang" errors, Redis 6 "near '#'", old Upstash "Unknown metadata value") rerun without them,
+  warn once, and remember that per client; `false` = never send them; `true` = always send and throw.
+  `true` sends the flags even to a client that fell back for another store. To check the fallback
+  against a real Redis or Valkey, run `*.non-upstash.test.ts` and `test_scripts_non_upstash.py`
+  locally with `NON_UPSTASH_REDIS_REST_URL` / `_TOKEN` pointing at a REST proxy (e.g.
+  serverless-redis-http) in front of it; they skip otherwise and are not part of CI.
+  In Python the `script_name` part is only sent with telemetry on (the Hermes catalog requires usage
+  reporting to be opt-in); `allow-key-locking` is sent either way.
+- **Every `EVAL` script runs with `flags=allow-key-locking`** (same as `@upstash/ratelimit` since
+  #154). Upstash then locks only the keys the script declares instead of the whole database. The price: **every key a script touches must be in `KEYS`** — a key built or read
   inside Lua fails with `ERR Dynamic keys are not allowed in Lua scripts when 'allow-key-locking' flag is
   set` (verified live 2026-09-27). Don't pass placeholder keys for optional indexes either; make `KEYS`
   variable-length and test `if KEYS[n]` in the script.
