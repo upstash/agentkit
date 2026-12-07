@@ -56,7 +56,9 @@ def test_recall_finds_a_memory_by_meaning_within_what_is_injected(semantic):
     semantic.index.wait_indexing()
     assert "week" in ids(hybrid_recall(semantic, "what day does the week begin"))
     assert "coffee" in ids(hybrid_recall(semantic, "what hot drink does he enjoy"))
-    assert "drafts" in ids(hybrid_recall(semantic, "how should a message to a client be sent"))
+    # Not "how should a message to a client be sent": "mail" ("ask before sending") answers
+    # that too, and the server ranks it above "drafts".
+    assert "drafts" in ids(hybrid_recall(semantic, "what format do replies to customers take"))
 
 
 def test_hybrid_recall_never_crosses_users_or_returns_chats(semantic, redis, prefix):
