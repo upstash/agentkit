@@ -1,6 +1,7 @@
 import { s } from "@upstash/redis";
 import type { InferFilterFromSchema, Redis } from "@upstash/redis";
 import { ReactiveSearchIndex } from "./reactive-index.js";
+import { createScriptRunner, lua, type ScriptRunner } from "./scripts.js";
 import {
   SHARED_CHAT_PREFIX,
   IS_CHAT,
@@ -81,7 +82,47 @@ export interface ChatHistoryConfig<TMessage = unknown> {
    * Can also be disabled with the `UPSTASH_DISABLE_TELEMETRY` env var. Defaults to `true`.
    */
   enableTelemetry?: boolean;
+  /**
+   * Send `appendMessages`' script with the Upstash-only `script_name` and `allow-key-locking` flags.
+   * Unset: send them, and drop them if the server rejects them. `false`: never send them.
+   */
+  enableUpstashScriptFlags?: boolean;
 }
+
+/**
+ * Appends messages to an existing chat in place, so a write costs the new messages instead of the
+ * whole transcript. Returns 0 without writing when the chat doesn't exist, so the caller saves it.
+ * ARGV: updatedAt, then for userMessages and modelMessages the new text as a JSON string alone and
+ * with a leading "\n" (both empty when that side has no text), then one JSON value per message.
+ * Same script as the Python `ChatHistory.append_messages`.
+ */
+const APPEND_SCRIPT = lua(
+  "chat_append",
+  `local key = KEYS[1]
+if redis.call('EXISTS', key) == 0 then return 0 end
+local kind = redis.call('JSON.TYPE', key, '$.messages')
+if type(kind) ~= 'table' or kind[1] ~= 'array' then return 0 end
+local function add_text(path, alone, joined)
+  if alone == '' then return end
+  local len = redis.call('JSON.STRLEN', key, path)
+  if type(len) == 'table' and type(len[1]) == 'number' then
+    if len[1] > 0 then
+      redis.call('JSON.STRAPPEND', key, path, joined)
+    else
+      redis.call('JSON.STRAPPEND', key, path, alone)
+    end
+  else
+    redis.call('JSON.SET', key, path, alone)
+  end
+end
+add_text('$.userMessages', ARGV[2], ARGV[3])
+add_text('$.modelMessages', ARGV[4], ARGV[5])
+if #ARGV > 5 then
+  redis.call('JSON.ARRAPPEND', key, '$.messages', unpack(ARGV, 6))
+end
+redis.call('JSON.SET', key, '$.updatedAt', ARGV[1])
+return 1`,
+);
 
 interface ChatDoc<TMessage> {
   /** `"chat"` in the shared index, so memory queries can leave chats out. */
@@ -153,6 +194,7 @@ export class ChatHistory<TMessage = unknown> {
   private extract: (messages: TMessage[]) => ExtractedText;
   /** In the shared index, chats are told apart from memories by `sessionId` ({@link IS_CHAT}). */
   private shared: boolean;
+  private runScript: ScriptRunner;
 
   constructor(config: ChatHistoryConfig<TMessage>) {
     this.redis = config.redis;
@@ -175,6 +217,12 @@ export class ChatHistory<TMessage = unknown> {
     });
     this.ttlSeconds = config.ttlSeconds;
     this.extract = config.extractText ?? (defaultExtract as (m: TMessage[]) => ExtractedText);
+    this.runScript = createScriptRunner(this.redis, {
+      prefix: "agentkit-sdk-js",
+      ...(config.enableUpstashScriptFlags !== undefined
+        ? { enableUpstashScriptFlags: config.enableUpstashScriptFlags }
+        : {}),
+    });
   }
 
   /** The underlying (reactive) Upstash Redis Search index handle. */
@@ -249,6 +297,41 @@ export class ChatHistory<TMessage = unknown> {
     if (this.ttlSeconds !== undefined)
       await this.redis.expire(this.keyFor(userId, sessionId), this.ttlSeconds);
     return this.toRecord(doc);
+  }
+
+  /**
+   * Append messages to an existing chat in place, in one atomic script. Only the new messages and
+   * their text are sent, so a write doesn't grow with the session the way `saveChat` does. The
+   * stored chat ends up as `saveChat` with the whole transcript would leave it. `extractText` is
+   * called with the appended messages only.
+   *
+   * Returns `false` without writing when the chat doesn't exist yet: create it with `saveChat`.
+   */
+  async appendMessages(params: {
+    userId: string;
+    sessionId: string;
+    messages: TMessage[];
+  }): Promise<boolean> {
+    const { userId, sessionId, messages } = params;
+    assertId(userId, "userId");
+    assertId(sessionId, "sessionId");
+    const text = this.extract(messages);
+    const encoded = (value: string) =>
+      value ? [JSON.stringify(value), JSON.stringify(`\n${value}`)] : ["", ""];
+    const key = this.keyFor(userId, sessionId);
+    const appended = await this.runScript<number>(
+      APPEND_SCRIPT,
+      [key],
+      [
+        String(now()),
+        ...encoded(text.userMessages),
+        ...encoded(text.modelMessages),
+        ...messages.map((message) => JSON.stringify(message)),
+      ],
+    );
+    if (appended !== 1) return false;
+    if (this.ttlSeconds !== undefined) await this.redis.expire(key, this.ttlSeconds);
+    return true;
   }
 
   private async getDoc(userId: string, sessionId: string): Promise<ChatDoc<TMessage> | null> {

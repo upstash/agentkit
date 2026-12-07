@@ -51,7 +51,9 @@ implements TanStack AI's own backend contracts (see its section below) — keep 
   boundary — no cross-user collision possible, so no ownership check). `listChats({userId})` filters by
   user; `searchChats({userId, query, target})` fuzzy-searches user/model text; `saveChat` **replaces**
   the whole array (overwrite, not append — pass the full transcript; typically called server-side in
-  the route's `onFinish`). Generic over `TMessage`.
+  the route's `onFinish`). `appendMessages` adds messages in place with one Lua script
+  (`agentkit-sdk-js-chat_append`, same script as the Python `append_messages`) and returns `false`
+  without writing when the chat doesn't exist — the caller then `saveChat`s it. Generic over `TMessage`.
 - **Reactive index provisioning** (`withIndex`): a missing Upstash index surfaces differently per op —
   `query`→`null`, `count`→`{count:-1}`, `aggregate`→**throws** a null-`.length` `TypeError` (verified
   against live Redis). `withIndex(provision, op, isMissingResult?)` runs the op, and on a missing index
@@ -215,8 +217,8 @@ implements TanStack AI's own backend contracts (see its section below) — keep 
   captured from the resolver, see the 0.63.0 bump note under Eve framework facts);
   **dynamic** tools `search_chat_history`/`read_chat_history` (same `defineDynamic` reason — they exist
   only when `chatHistory` is enabled, which config binding decides at runtime); hook `chat_history`
-  (appends every `message.received`/`message.completed` via core `ChatHistory.getChat`
-  + `saveChat`, errors swallowed — a thrown hook fails the turn); `instructions.md` fragment (merges after
+  (appends every `message.received`/`message.completed` via core `ChatHistory.appendMessages`,
+  falling back to `saveChat` for a session's first message, errors swallowed — a thrown hook fails the turn); `instructions.md` fragment (merges after
   the agent's own instructions). Shared code lives in `extension/lib/runtime.ts` — extensions CAN have
   internal shared modules (unlike agent files).
 - **Chat-history tools** (`search_chat_history` = core `searchChats`, `read_chat_history` = `getChat`):

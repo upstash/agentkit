@@ -28,10 +28,13 @@ const cache = new ToolCache({ redis });
 ## Chat history
 
 Durable conversation transcripts on Redis Search, the source of truth for a chat. `saveChat` replaces
-the whole message array; `getChat` / `listChats` / `searchChats` read it back.
+the whole message array, `appendMessages` adds to it in place; `getChat` / `listChats` /
+`searchChats` read it back.
 
 ```ts
 await history.saveChat({ userId: "user-123", sessionId: "session-abc", messages, title: "Trip planning" });
+// Add messages without sending the whole transcript; false when the chat doesn't exist yet.
+await history.appendMessages({ userId: "user-123", sessionId: "session-abc", messages: [reply] });
 
 const chat = await history.getChat({ userId: "user-123", sessionId: "session-abc" }); // or null
 const chats = await history.listChats({ userId: "user-123", limit: 50 });
@@ -54,6 +57,7 @@ new ChatHistory<MyMessage>({
 
 - `searchChats` also takes `limit`, `minScore` (BM25 floor, default 0), and `target` (`"user"` | `"model"` | `"both"`).
 - `saveChat` is an overwrite, not an append — pass the complete transcript (typically from the route's `onFinish`).
+- `appendMessages` adds messages to a saved chat in one request (one Lua script), so the write doesn't grow with the session. It returns `false` without writing when the chat doesn't exist; create it with `saveChat`. `extractText` sees only the appended messages.
 
 `ChatHistory<TMessage>` is generic over the message type (ai-sdk → `UIMessage`, eve → `EveMessage`).
 Each chat is one JSON doc at `agentkit:chat:<userId>:<sessionId>` (keyed per user, so two users can't

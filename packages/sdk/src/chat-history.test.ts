@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { ChatHistory } from "./chat-history.js";
-import { hasRedisCreds, testRedis, uniquePrefix } from "./test-support.js";
+import { cleanupKeys, hasRedisCreds, testRedis, uniquePrefix } from "./test-support.js";
 
 interface Msg {
   id: string;
@@ -188,6 +188,91 @@ describe.skipIf(!hasRedisCreds)("ChatHistory (live Redis Search)", () => {
 
     // scoped to the user — another user sees nothing
     expect(await history.searchChats({ userId: "nobody", query: "vercel" })).toHaveLength(0);
+  });
+
+  it("appendMessages returns false and writes nothing when the chat doesn't exist", async () => {
+    const appended = await history.appendMessages({
+      userId: user,
+      sessionId: "missing",
+      messages: [msg("u", "user", "hello")],
+    });
+    expect(appended).toBe(false);
+    expect(await history.getChat({ userId: user, sessionId: "missing" })).toBeNull();
+    await expect(
+      history.appendMessages({ userId: "a:b", sessionId: "x", messages: [] }),
+    ).rejects.toThrow(/userId.*':'/);
+  });
+
+  it("appendMessages leaves the same document as saveChat with the whole transcript", async () => {
+    // Separate prefix: these docs are compared raw and never searched.
+    const prefix = uniquePrefix("chat-append");
+    const raw = new ChatHistory<Msg>({ redis, prefix, ttlSeconds: 600 });
+    const transcript = [
+      msg("1", "user", "first question"),
+      msg("2", "assistant", ""), // no text: adds a message but no search text
+      msg("3", "assistant", "first answer"),
+      msg("4", "user", "second question"),
+      msg("5", "assistant", "second answer"),
+    ];
+    await raw.saveChat({ userId: user, sessionId: "whole", messages: transcript, title: "T" });
+    await raw.saveChat({
+      userId: user,
+      sessionId: "appended",
+      messages: transcript.slice(0, 1),
+      title: "T",
+    });
+    for (const m of transcript.slice(1, 3)) {
+      expect(await raw.appendMessages({ userId: user, sessionId: "appended", messages: [m] })).toBe(
+        true,
+      );
+    }
+    expect(
+      await raw.appendMessages({
+        userId: user,
+        sessionId: "appended",
+        messages: transcript.slice(3),
+      }),
+    ).toBe(true);
+
+    const read = async (sessionId: string) => {
+      const docs = await redis.json.get<Record<string, unknown>[]>(
+        `${prefix}:${user}:${sessionId}`,
+        "$",
+      );
+      const { createdAt: _c, updatedAt: _u, sessionId: _s, ...rest } = docs![0]!;
+      return rest;
+    };
+    expect(await read("appended")).toEqual(await read("whole"));
+    expect(await redis.ttl(`${prefix}:${user}:appended`)).toBeGreaterThan(0);
+    await cleanupKeys(redis, prefix);
+  });
+
+  it("finds text added by appendMessages", async () => {
+    await history.saveChat({
+      userId: user,
+      sessionId: "c4",
+      messages: [msg("u", "user", "Tell me about pelicans")],
+    });
+    await history.appendMessages({
+      userId: user,
+      sessionId: "c4",
+      messages: [msg("a", "assistant", "Flamingos are pink."), msg("u2", "user", "And narwhals?")],
+    });
+    await history.searchIndex.waitIndexing();
+
+    for (const [query, target] of [
+      ["flamingos", "model"],
+      ["narwhals", "user"],
+      ["pelicans", "user"],
+    ] as const) {
+      const hits = await pollUntil(
+        () => history.searchChats({ userId: user, query, target }),
+        (found) => found.some((h) => h.sessionId === "c4"),
+      );
+      expect(hits.some((h) => h.sessionId === "c4")).toBe(true);
+    }
+    const chat = await history.getChat({ userId: user, sessionId: "c4" });
+    expect(chat?.messages.map((m) => m.id)).toEqual(["u", "a", "u2"]);
   });
 
   it("deletes a chat (and drops it from the index)", async () => {
