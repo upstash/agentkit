@@ -1486,20 +1486,20 @@ Python lives **beside** the pnpm workspace, not instead of any of it:
   sends `reasoning.effort`, so non-reasoning models like `gpt-4o-mini` fail) and checks Redis.
 
 ## Commands
-- **Setup gotcha — use pnpm 11.5.3, matching the `packageManager` pin.** Root `package.json` pins
-  `"packageManager": "pnpm@11.5.3"`. On a box whose global pnpm is a different version (and no
+- **Setup gotcha — use pnpm 11.29.0, matching the `packageManager` pin.** Root `package.json` pins
+  `"packageManager": "pnpm@11.29.0"`. On a box whose global pnpm is a different version (and no
   corepack), *every* pnpm command dies with
-  `ERROR Failed to switch pnpm to v11.5.3. Looks like pnpm CLI is missing at ".../pnpm/11.5.3/bin" …
+  `ERROR Failed to switch pnpm to v11.29.0. Looks like pnpm CLI is missing at ".../pnpm/11.29.0/bin" …
   spawnSync … ENOENT`. **Install the pinned version rather than working around it:**
   ```bash
-  npm i -g pnpm@11.5.3                  # or, to a local prefix: npm i -g pnpm@11.5.3 --prefix /tmp/pnpm11
+  npm i -g pnpm@11.29.0                 # or, to a local prefix: npm i -g pnpm@11.29.0 --prefix /tmp/pnpm11
   ```
-  A second flavour of the same error: pnpm 11 **did** download 11.5.3 into
-  `~/.local/share/pnpm/.tools/pnpm/11.5.3/` but its `bin/*` symlinks point at a `…_tmp_<pid>` path
+  A second flavour of the same error: pnpm 11 **did** download 11.29.0 into
+  `~/.local/share/pnpm/.tools/pnpm/11.29.0/` but its `bin/*` symlinks point at a `…_tmp_<pid>` path
   under a *different* home prefix (e.g. `/workspace/home/...` when `$HOME` is `/home/boxuser`), so they
   dangle and every pnpm invocation still ENOENTs. Repoint them at the real files that are already there:
   ```bash
-  D=~/.local/share/pnpm/.tools/pnpm/11.5.3
+  D=~/.local/share/pnpm/.tools/pnpm/11.29.0
   ln -sf $D/node_modules/pnpm/bin/pnpm.mjs $D/bin/pnpm; ln -sf $D/node_modules/pnpm/bin/pnpm.mjs $D/bin/pn
   ln -sf $D/node_modules/pnpm/bin/pnpx.mjs $D/bin/pnpx; ln -sf $D/node_modules/pnpm/bin/pnpx.mjs $D/bin/pnx
   ```
