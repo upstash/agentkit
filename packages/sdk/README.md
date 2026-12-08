@@ -57,7 +57,7 @@ new ChatHistory<MyMessage>({
 
 - `searchChats` also takes `limit`, `minScore` (BM25 floor, default 0), and `target` (`"user"` | `"model"` | `"both"`).
 - `saveChat` is an overwrite, not an append — pass the complete transcript (typically from the route's `onFinish`).
-- `appendMessages` adds messages to a saved chat in one request (one Lua script), so the write doesn't grow with the session. It returns `false` without writing when the chat doesn't exist; create it with `saveChat`. `extractText` sees only the appended messages.
+- `appendMessages` adds messages to a saved chat in one request (one Lua script), so the write doesn't grow with the session. It returns `false` without writing when the chat doesn't exist; create it with `saveChat`. `extractText` sees only the appended messages. An optional `title` is set only when the chat has none.
 
 `ChatHistory<TMessage>` is generic over the message type (ai-sdk → `UIMessage`, eve → `EveMessage`).
 Each chat is one JSON doc at `agentkit:chat:<userId>:<sessionId>` (keyed per user, so two users can't

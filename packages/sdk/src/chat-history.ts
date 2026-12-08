@@ -93,8 +93,9 @@ export interface ChatHistoryConfig<TMessage = unknown> {
  * Appends messages to an existing chat in place, so a write costs the new messages instead of the
  * whole transcript. Returns 0 without writing when the chat doesn't exist, so the caller saves it.
  * ARGV: updatedAt, then for userMessages and modelMessages the new text as a JSON string alone and
- * with a leading "\n" (both empty when that side has no text), then one JSON value per message.
- * Same script as the Python `ChatHistory.append_messages`.
+ * with a leading "\n" (both empty when that side has no text), then a title as a JSON string set
+ * only when the chat has none (empty for no title), then one JSON value per message.
+ * The Python `ChatHistory.append_messages` script, plus the title.
  */
 const APPEND_SCRIPT = lua(
   "chat_append",
@@ -117,8 +118,11 @@ local function add_text(path, alone, joined)
 end
 add_text('$.userMessages', ARGV[2], ARGV[3])
 add_text('$.modelMessages', ARGV[4], ARGV[5])
-if #ARGV > 5 then
-  redis.call('JSON.ARRAPPEND', key, '$.messages', unpack(ARGV, 6))
+if ARGV[6] ~= '' then
+  redis.call('JSON.SET', key, '$.title', ARGV[6], 'NX')
+end
+if #ARGV > 6 then
+  redis.call('JSON.ARRAPPEND', key, '$.messages', unpack(ARGV, 7))
 end
 redis.call('JSON.SET', key, '$.updatedAt', ARGV[1])
 return 1`,
@@ -303,7 +307,7 @@ export class ChatHistory<TMessage = unknown> {
    * Append messages to an existing chat in place, in one atomic script. Only the new messages and
    * their text are sent, so a write doesn't grow with the session the way `saveChat` does. The
    * stored chat ends up as `saveChat` with the whole transcript would leave it. `extractText` is
-   * called with the appended messages only.
+   * called with the appended messages only. `title` is set only when the chat has none yet.
    *
    * Returns `false` without writing when the chat doesn't exist yet: create it with `saveChat`.
    */
@@ -311,6 +315,7 @@ export class ChatHistory<TMessage = unknown> {
     userId: string;
     sessionId: string;
     messages: TMessage[];
+    title?: string;
   }): Promise<boolean> {
     const { userId, sessionId, messages } = params;
     assertId(userId, "userId");
@@ -326,6 +331,7 @@ export class ChatHistory<TMessage = unknown> {
         String(now()),
         ...encoded(text.userMessages),
         ...encoded(text.modelMessages),
+        params.title ? JSON.stringify(params.title) : "",
         ...messages.map((message) => JSON.stringify(message)),
       ],
     );

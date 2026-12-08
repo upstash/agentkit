@@ -140,12 +140,8 @@ export async function appendChatMessage(
   const userId = resolveUserId(ctx);
   const sessionId = sanitizeId(ctx.session.id);
   const message: StoredChatMessage = { role, content, createdAt: Date.now() };
-  if (await history.appendMessages({ userId, sessionId, messages: [message] })) return;
-  await history.saveChat({
-    userId,
-    sessionId,
-    messages: [message],
-    // The first user message titles the chat.
-    ...(role === "user" ? { title: content.slice(0, 80) } : {}),
-  });
+  // The first user message titles the chat, also when the assistant spoke first.
+  const title = role === "user" ? { title: content.slice(0, 80) } : {};
+  if (await history.appendMessages({ userId, sessionId, messages: [message], ...title })) return;
+  await history.saveChat({ userId, sessionId, messages: [message], ...title });
 }

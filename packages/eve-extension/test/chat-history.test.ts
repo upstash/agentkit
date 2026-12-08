@@ -27,7 +27,18 @@ describe.skipIf(!hasRedisCreds)("chat_history capture (live Redis)", () => {
   });
 
   afterAll(async () => {
-    await redis.del(`${prefix}:user-1:s1`);
+    await redis.del(`${prefix}:user-1:s1`, `${prefix}:user-1:s2`);
+  });
+
+  test("titles a session from its first user message when the assistant spoke first", async () => {
+    const s2 = { session: { id: "s2", auth: {} } } as unknown as SessionRef;
+    await runtime.appendChatMessage(s2, "assistant", "Hi! Where would you like to go?");
+    await runtime.appendChatMessage(s2, "user", "Plan a trip to Rome");
+    await runtime.appendChatMessage(s2, "assistant", "Rome it is.");
+    await runtime.appendChatMessage(s2, "user", "Add Florence too");
+    const chat = await runtime.requireChatHistory().getChat({ userId: "user-1", sessionId: "s2" });
+    expect(chat?.title).toBe("Plan a trip to Rome");
+    expect(chat?.messageCount).toBe(4);
   });
 
   test("appends each message in one request after the first", async () => {

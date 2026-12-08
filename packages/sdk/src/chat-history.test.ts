@@ -203,6 +203,23 @@ describe.skipIf(!hasRedisCreds)("ChatHistory (live Redis Search)", () => {
     ).rejects.toThrow(/userId.*':'/);
   });
 
+  it("appendMessages sets a title only when the chat has none", async () => {
+    const append = (text: string, title: string) =>
+      history.appendMessages({
+        userId: user,
+        sessionId: "titled",
+        messages: [msg(text, "user", text)],
+        title,
+      });
+    await history.saveChat({ userId: user, sessionId: "titled", messages: [] });
+    expect(await append("a", "First")).toBe(true);
+    expect(await append("b", "Second")).toBe(true);
+    const chat = await history.getChat({ userId: user, sessionId: "titled" });
+    expect(chat?.title).toBe("First");
+    expect(chat?.messageCount).toBe(2);
+    await history.deleteChat({ userId: user, sessionId: "titled" });
+  });
+
   it("appendMessages leaves the same document as saveChat with the whole transcript", async () => {
     // Separate prefix: these docs are compared raw and never searched.
     const prefix = uniquePrefix("chat-append");
