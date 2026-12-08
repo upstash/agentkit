@@ -15,7 +15,9 @@ describe.skipIf(!hasRedisCreds)("createRateLimitAuth (live Redis)", () => {
   it("falls through under the limit, throws ForbiddenError over it", async () => {
     const auth = createRateLimitAuth({
       redis,
-      limiter: Ratelimit.slidingWindow(1, "60 s"),
+      // A token bucket has no window edge: a sliding window rounds the previous window's weight
+      // down, so a second call right after a minute boundary got through and failed CI.
+      limiter: Ratelimit.tokenBucket(1, "60 s", 1),
       identifier: `test:${randomUUID().slice(0, 8)}`, // a fresh bucket per run
     });
 
@@ -31,7 +33,9 @@ describe.skipIf(!hasRedisCreds)("createRateLimitAuth (live Redis)", () => {
     const idB = `test:${randomUUID().slice(0, 8)}`;
     const auth = createRateLimitAuth({
       redis,
-      limiter: Ratelimit.slidingWindow(1, "60 s"),
+      // A token bucket has no window edge: a sliding window rounds the previous window's weight
+      // down, so a second call right after a minute boundary got through and failed CI.
+      limiter: Ratelimit.tokenBucket(1, "60 s", 1),
       identifier: (request) => (request.headers.get("x-user") === "b" ? idB : idA),
     });
 
