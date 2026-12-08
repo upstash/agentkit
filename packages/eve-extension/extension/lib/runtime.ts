@@ -127,9 +127,8 @@ export function requireChatHistory(): ChatHistory<StoredChatMessage> {
 }
 
 /**
- * Append one message to the session's stored transcript. Core `saveChat` replaces the whole array,
- * so this reads the existing record and writes it back extended — stream events for one session are
- * dispatched in order, so the read-modify-write doesn't race itself.
+ * Append one message to the session's stored transcript, in place. Only the first message of a
+ * session creates the chat with `saveChat`; stream events for one session are dispatched in order.
  */
 export async function appendChatMessage(
   ctx: SessionRef,
@@ -140,14 +139,9 @@ export async function appendChatMessage(
   if (!history || !content) return;
   const userId = resolveUserId(ctx);
   const sessionId = sanitizeId(ctx.session.id);
-  const existing = await history.getChat({ userId, sessionId });
-  const messages = existing ? existing.messages : [];
-  messages.push({ role, content, createdAt: Date.now() });
-  await history.saveChat({
-    userId,
-    sessionId,
-    messages,
-    // First user message titles the chat; saveChat keeps the existing title on later writes.
-    ...(existing?.title === undefined && role === "user" ? { title: content.slice(0, 80) } : {}),
-  });
+  const message: StoredChatMessage = { role, content, createdAt: Date.now() };
+  // The first user message titles the chat, also when the assistant spoke first.
+  const title = role === "user" ? { title: content.slice(0, 80) } : {};
+  if (await history.appendMessages({ userId, sessionId, messages: [message], ...title })) return;
+  await history.saveChat({ userId, sessionId, messages: [message], ...title });
 }
