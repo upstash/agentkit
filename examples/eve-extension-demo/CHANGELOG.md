@@ -1,5 +1,14 @@
 # eve-extension-demo
 
+## 0.0.21
+
+### Patch Changes
+
+- Updated dependencies [f43edd7]
+- Updated dependencies [0411391]
+- Updated dependencies [bfc010d]
+  - @upstash/agentkit-eve-extension@0.22.0
+
 ## 0.0.20
 
 ### Patch Changes

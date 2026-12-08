@@ -1,5 +1,14 @@
 # ai-sdk-demo
 
+## 0.1.8
+
+### Patch Changes
+
+- Updated dependencies [f43edd7]
+- Updated dependencies [bfc010d]
+  - @upstash/agentkit-sdk@0.22.0
+  - @upstash/agentkit-ai-sdk@0.22.0
+
 ## 0.1.7
 
 ### Patch Changes

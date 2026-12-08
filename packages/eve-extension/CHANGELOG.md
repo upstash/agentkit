@@ -1,5 +1,22 @@
 # @upstash/agentkit-eve-extension
 
+## 0.22.0
+
+### Patch Changes
+
+- f43edd7: With `chatHistory` on, each message is now appended to the stored chat in one request instead of reading the whole transcript twice and writing it back, so traffic per message no longer grows with the session.
+- 0411391: Built with eve 1.9.0, so the `eve` peer is now `>=1.9.0`. eve refuses an extension built with a newer eve than its own, and this release is built with 1.9.0. On eve 1.0.x through 1.8.x, stay on `@upstash/agentkit-eve-extension@0.21.0`.
+- bfc010d: Fixes from testing the packages as a user would.
+
+  - **Index errors:** "no index slots left" names only old AgentKit indexes that exist; with none, it says to drop an index the database no longer uses. "exists with a different definition" no longer says to stop every client: the client that hit it retries on its next read.
+  - **Search tools:** a `noTokenize()` field is described to the model as an exact-value field, not fuzzy text.
+  - **TanStack AI:** `upstashPersistence()` without a `bucket` no longer returns an `artifacts` store, so `withGenerationPersistence()` works without Upstash Blob (TanStack needs `artifacts` and `blobs` together). `upstashMemory()` logs an index error once, since `memoryMiddleware` only reports recall errors to devtools. `upstashCredentials()` and `upstashMcpSessionStore()` warn when `encryptionKey` is passed as `undefined` (e.g. an unset env var), and a failed decrypt says the key is wrong or the entry was copied.
+  - **Eve:** `@upstash/agentkit-eve` no longer depends on `@upstash/agentkit-ai-sdk`, which it never imported. README import table names `UpstashSandbox`; the extension's `chatHistory.indexName` docs describe the shared index.
+
+- Updated dependencies [f43edd7]
+- Updated dependencies [bfc010d]
+  - @upstash/agentkit-sdk@0.22.0
+
 ## 0.21.0
 
 ### Patch Changes
