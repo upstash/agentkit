@@ -9,6 +9,9 @@ export default defineConfig({
     // sequentially so concurrent index creation across packages stays well under the cap.
     fileParallelism: false,
     testTimeout: 30_000,
+    // Setup hooks drop and create search indexes on the shared Redis, which can outlast the 10s
+    // default (the eve redisMemory() suite timed out in its beforeAll on CI).
+    hookTimeout: 30_000,
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],

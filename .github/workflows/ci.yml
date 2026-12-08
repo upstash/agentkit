@@ -20,6 +20,11 @@ jobs:
     name: lint · typecheck · test · build
     runs-on: ubuntu-latest
     steps:
+      - name: Record job start (for the Box cleanup)
+        # The last step deletes Upstash Box resources this run created; unlabelled test boxes are
+        # matched by name and by being created after this time.
+        run: echo "BOX_CLEANUP_SINCE=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
@@ -51,12 +56,14 @@ jobs:
       - name: Test
         # Tests run against a real Upstash Redis. Add UPSTASH_REDIS_REST_URL /
         # UPSTASH_REDIS_REST_TOKEN as repo secrets to enable them; without secrets the
-        # Redis-backed suites skip themselves and CI stays green.
+        # Redis-backed suites skip themselves and CI stays green. UPSTASH_BOX_API_KEY turns on the
+        # live-Box cases in packages/eve/src/sandbox.test.ts (skipped without it).
         run: pnpm test
         env:
           UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
           UPSTASH_BLOB_TOKEN: ${{ secrets.UPSTASH_BLOB_TOKEN }}
+          UPSTASH_BOX_API_KEY: ${{ secrets.UPSTASH_BOX_API_KEY }}
 
       - name: Build example apps
         run: pnpm -r --filter "./examples/*" build
@@ -118,10 +125,13 @@ jobs:
         # OPENAI_API_KEY) and asserts both Upstash Redis memory integrations run at eve's real
         # memory lifecycle boundaries against real Redis: redisMemory() captures a turn and recalls
         # it, and fileMemory({ backend: redisDocuments() }) saves and recalls its document.
+        # Since eve 1.7.0 every session starts the demo's Upstash Box sandbox, so this needs
+        # UPSTASH_BOX_API_KEY; its boxes are labelled with GITHUB_RUN_ID for the cleanup step.
         working-directory: examples/eve-demo
         env:
           UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+          UPSTASH_BOX_API_KEY: ${{ secrets.UPSTASH_BOX_API_KEY }}
           AGENTKIT_MOCK_MODEL: "1"
         run: |
           if [ -z "$UPSTASH_REDIS_REST_URL" ]; then
@@ -146,6 +156,21 @@ jobs:
             exit 0
           fi
           npx eve eval
+
+      - name: Clean up Upstash Box resources
+        # Always runs, also after a failed, timed-out or cancelled step: deletes the boxes and
+        # snapshots this run created (the eve-demo eval's labelled boxes and its prepare snapshot,
+        # and live sandbox.test.ts boxes a killed run never deleted), lists them, and fails if a
+        # delete fails. Exits 0 without a key (fork PRs).
+        if: always()
+        env:
+          UPSTASH_BOX_API_KEY: ${{ secrets.UPSTASH_BOX_API_KEY }}
+        run: |
+          if [ ! -f scripts/ci-box-cleanup.mjs ]; then
+            echo "Checkout did not happen — nothing ran, nothing to clean up."
+            exit 0
+          fi
+          node scripts/ci-box-cleanup.mjs
 
   python:
     name: python · lint · test

@@ -38,7 +38,8 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "clean": "rm -rf dist",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm -w exec vitest run packages/eve/"
   },
   "keywords": [
     "upstash",
@@ -53,16 +54,15 @@
     "tools"
   ],
   "dependencies": {
-    "@upstash/agentkit-ai-sdk": "workspace:*",
     "@upstash/agentkit-sdk": "workspace:*",
     "zod": "^3.23.8 || ^4"
   },
   "devDependencies": {
     "@upstash/box": "^0.8.0",
     "@upstash/redis": "^1.41.0",
-    "ai": "7.0.173",
+    "ai": "7.1.1",
     "dotenv": "^16.4.5",
-    "eve": "1.0.1"
+    "eve": "1.9.0"
   },
   "peerDependencies": {
     "@upstash/box": ">=0.7.1",
