@@ -1,5 +1,13 @@
 # @upstash/agentkit-ai-sdk
 
+## 0.22.0
+
+### Patch Changes
+
+- Updated dependencies [f43edd7]
+- Updated dependencies [bfc010d]
+  - @upstash/agentkit-sdk@0.22.0
+
 ## 0.21.0
 
 ### Patch Changes

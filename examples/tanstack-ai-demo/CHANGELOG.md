@@ -1,5 +1,12 @@
 # tanstack-ai-demo
 
+## 0.0.6
+
+### Patch Changes
+
+- Updated dependencies [bfc010d]
+  - @upstash/agentkit-tanstack-ai@0.5.1
+
 ## 0.0.5
 
 ### Patch Changes
