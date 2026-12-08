@@ -167,7 +167,14 @@ describe.skipIf(!hasRedisCreds)("rateLimit middleware (live Redis, real chat loo
 
   it("lets runs through up to the limit, then fails the run before the model is called", async () => {
     const identifier = uniqueUserId("rl");
-    const mw = rateLimit({ redis, prefix, limiter: Ratelimit.fixedWindow(2, "60 s"), identifier });
+    // A token bucket has no window edge: a fixed window resets on the minute, so a run that
+    // straddled it would let the third call through.
+    const mw = rateLimit({
+      redis,
+      prefix,
+      limiter: Ratelimit.tokenBucket(2, "60 s", 2),
+      identifier,
+    });
     const messages = [{ role: "user" as const, content: "hi" }];
     const adapters = [1, 2, 3].map(() => scriptedAdapter([{ text: "hello" }]));
     const outcomes: string[] = [];

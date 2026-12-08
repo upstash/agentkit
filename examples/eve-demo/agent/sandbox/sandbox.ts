@@ -21,6 +21,9 @@ export const environment = UpstashSandbox.environment({
   // optional: apiKey (defaults to UPSTASH_BOX_API_KEY), keepAlive, initCommand,
   // env, skills, mcpServers, attachHeaders, timeout, … — all BoxConfig fields,
   // plus `prepare(sandbox)` for setup every session inherits and `baseSnapshot`.
+  // CI only: tag every box with the workflow run, so scripts/ci-box-cleanup.mjs deletes exactly
+  // this run's boxes. Unset outside GitHub Actions.
+  ...(process.env.GITHUB_RUN_ID ? { labels: [`gh:${process.env.GITHUB_RUN_ID}`] } : {}),
 });
 
 // Runs once per durable session. Egress is deny-all by default; pass a
