@@ -16,6 +16,7 @@ Passing `prefix` (or `index_name`) gives the store its own index over `<prefix>:
 """
 
 import logging
+import re
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -51,9 +52,16 @@ RESERVED_FIELDS = frozenset({"kind", "text", "userId", "createdAt"})
 # such limit (only the request size), so `$smart` keeps more of the text, bounded all the same.
 ANN_QUERY_CHARS = 2000
 SMART_QUERY_CHARS = 8000
+# Search also refuses a query with more than 1024 terms ("A query can have at most 1024 terms").
+# It counts every word of a `$smart` text, stopwords and repeats included, and splits on
+# punctuation, so `a/b-c` is three terms; 8000 characters of prose or a log can be well over that.
+# 900 leaves room for the filter's own terms and for tokenizer differences.
+SMART_QUERY_TERMS = 900
+
+_TERM = re.compile(r"[^\W_]+")
 
 
-def bound_query(query: str, limit: int) -> str:
+def _bound_chars(query: str, limit: int) -> str:
     """`query` as it is when it fits in `limit` characters, else its start, cut between words.
 
     Whitespace is collapsed first in a long query, so indentation and blank lines don't use it up.
@@ -67,6 +75,27 @@ def bound_query(query: str, limit: int) -> str:
     space = cut.rfind(" ")
     # A single huge token (a base64 blob) has no space to cut at: keep the hard cut.
     return cut[:space] if space > limit // 2 else cut
+
+
+def bound_query(query: str, limit: int, max_terms: int | None = None) -> str:
+    """`query` as it is when it fits in `limit` characters (and `max_terms` terms), else its start,
+    cut between words.
+
+    Whitespace is collapsed first in a long query, so indentation and blank lines don't use it up.
+    """
+    text = _bound_chars(query, limit)
+    if max_terms is None:
+        return text
+    for count, match in enumerate(_TERM.finditer(text), 1):
+        if count == max_terms:
+            rest = text[match.end():]
+            return text[: match.end()] if _TERM.search(rest) else text
+    return text
+
+
+def bound_smart_query(query: str) -> str:
+    """`query` cut to what a `$smart` query takes: `SMART_QUERY_CHARS` and `SMART_QUERY_TERMS`."""
+    return bound_query(query, SMART_QUERY_CHARS, SMART_QUERY_TERMS)
 
 
 def _check_id(value: str, what: str) -> None:
@@ -165,10 +194,10 @@ class AgentMemory:
         `mode="auto"` uses hybrid search ($rrf of $smart and $ann). A failed hybrid query falls
         back to keyword search ($smart: full-text plus fuzzy matching) once. `mode="keyword"`
         always uses keyword search, for callers that need COUNT and QUERY to describe the same
-        set (bound the COUNT's query with `bound_query(query, SMART_QUERY_CHARS)` too).
+        set (bound the COUNT's query with `bound_smart_query(query)` too).
 
-        A long query is cut to its start: `ANN_QUERY_CHARS` for `$ann`, `SMART_QUERY_CHARS` for
-        `$smart`.
+        A long query is cut to its start: `ANN_QUERY_CHARS` for `$ann`, `SMART_QUERY_CHARS` and
+        `SMART_QUERY_TERMS` for `$smart`.
         """
         if mode not in ("auto", "keyword"):
             raise ValueError(f"mode must be 'auto' or 'keyword' (got {mode!r})")
@@ -178,7 +207,7 @@ class AgentMemory:
             rows = self._memories(self.index.query(base, limit=top_k), user_id)
             return [self._record(row, user_id) for row in rows]
         full = query
-        query = bound_query(full, SMART_QUERY_CHARS)
+        query = bound_smart_query(full)
         if mode == "auto":
             hybrid = {
                 "$rrf": {

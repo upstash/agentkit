@@ -39,7 +39,7 @@ from typing import Any
 from ._search import DEFAULT_NAMESPACE
 from ._telemetry import OPT_IN_ENV, OPT_OUT_ENV, is_opt_in
 from .chat_history import ChatHistory, ChatSearchHit, message_text
-from .memory import SMART_QUERY_CHARS, AgentMemory, MemoryRecord, bound_query
+from .memory import AgentMemory, MemoryRecord, bound_smart_query
 
 try:  # Inside Hermes. Outside it (tests, plain library use) the provider is a plain class.
     from agent.memory_provider import MemoryProvider
@@ -776,7 +776,7 @@ class UpstashMemoryProvider(MemoryProvider):
         """Every memory of this user matching `query`, not just the best few."""
         assert self._memory is not None
         # Recall bounds a long query the same way; COUNT and QUERY must describe the same set.
-        smart = bound_query(query, SMART_QUERY_CHARS)
+        smart = bound_smart_query(query)
         total = self._memory.index.count(
             {**self._memory._filter(self._user_id), "text": {"$smart": smart}}
         )

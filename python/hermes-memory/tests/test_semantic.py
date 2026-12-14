@@ -1,6 +1,7 @@
 """Semantic (hybrid) recall, against a scripted fake Redis."""
 
 import json
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -9,7 +10,13 @@ import pytest
 from upstash_hermes_memory import AgentMemory, ChatHistory, UpstashMemoryProvider
 from upstash_hermes_memory import provider as provider_module
 from upstash_hermes_memory._search import SHARED_SCHEMA, shared_index
-from upstash_hermes_memory.memory import ANN_QUERY_CHARS, SMART_QUERY_CHARS, bound_query
+from upstash_hermes_memory.memory import (
+    ANN_QUERY_CHARS,
+    SMART_QUERY_CHARS,
+    SMART_QUERY_TERMS,
+    bound_query,
+    bound_smart_query,
+)
 from upstash_redis.errors import UpstashError
 
 MISMATCH = "ERR Index agentkit already exists with a different configuration"
@@ -424,3 +431,23 @@ def test_chat_retention_comes_from_ttl_days(monkeypatch, days, ttl):
     assert provider._chats.ttl_seconds == ttl
     provider.sync_turn("hi", "hello", session_id="s1")
     assert expired == ([] if ttl is None else [("agentkit:chat:u1:s1", ttl)])
+
+
+def test_a_long_query_is_cut_to_the_search_term_limit():
+    # Search refuses a query with more than 1024 terms; 8000 characters of short words is ~2000.
+    redis = FakeRedis(HYBRID, [memory_row("1", "Weeks start Monday")])
+    prompt = "Morning briefing: when does the week start? " + "ok a/b-c. " * 2000
+    AgentMemory(redis).recall(prompt, user_id="u1")
+    (query,) = redis.queries()
+    keyword, _ = query["$rrf"]["retrievers"]
+    smart = keyword["text"]["$smart"]
+    assert smart.startswith("Morning briefing: when does the week start?")
+    assert len(re.findall(r"[^\W_]+", smart)) == SMART_QUERY_TERMS
+
+
+def test_bound_query_cuts_at_the_term_limit_and_keeps_a_short_query():
+    assert bound_query("alpha beta gamma", 100, 3) == "alpha beta gamma"
+    assert bound_query("alpha beta gamma.", 100, 3) == "alpha beta gamma."
+    assert bound_query("alpha beta-gamma delta", 100, 3) == "alpha beta-gamma"
+    assert bound_query("a_b c", 100, 2) == "a_b"
+    assert bound_smart_query("x " * 5000).count("x") == SMART_QUERY_TERMS
