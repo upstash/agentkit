@@ -1,5 +1,11 @@
 # @upstash/mcp-toolkit
 
+## 0.3.1
+
+### Patch Changes
+
+- de86433: Omit `nextCursor` from the final `events/list` page so MCP Inspector can display the event catalog.
+
 ## 0.3.0
 
 ### Minor Changes
