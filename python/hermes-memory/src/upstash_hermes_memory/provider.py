@@ -851,10 +851,7 @@ class UpstashMemoryProvider(MemoryProvider):
                         "id": h.id,
                         "text": h.text,
                         "saved": _date(h.created_at),
-                        # A copy of a built-in memory entry (see `on_memory_write`); a memory
-                        # saved with upstash_memory_save has no `target`.
-                        "mirror": h.metadata.get("source") == "hermes"
-                        and bool(h.metadata.get("target")),
+                        "mirror": _is_mirror(h),
                         "score": h.score,
                         "retrieval": h.retrieval,
                     }
