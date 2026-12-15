@@ -205,7 +205,7 @@ describe("events/list and capability", () => {
       inputSchema: { type: "object" },
       payloadSchema: { type: "object" },
     });
-    expect(list.result?.nextCursor).toBeNull();
+    expect(list.result).not.toHaveProperty("nextCursor");
   });
 });
 

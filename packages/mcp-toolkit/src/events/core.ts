@@ -437,7 +437,6 @@ function buildRuntime(options: McpEventsOptions) {
     low.registerCapabilities({ events: {} } as never);
     low.setRequestHandler("events/list", { params: listParams }, async () => ({
       events: [...definitions.values()].map((d) => d.descriptor),
-      nextCursor: null,
     }));
     low.setRequestHandler("events/subscribe", { params: subscribeParams }, (params, ctx) =>
       guardMethod("events/subscribe", () => subscribe(params, ctx)),
