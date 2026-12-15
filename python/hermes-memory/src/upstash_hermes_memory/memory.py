@@ -88,7 +88,7 @@ def bound_query(query: str, limit: int, max_terms: int | None = None) -> str:
         return text
     for count, match in enumerate(_TERM.finditer(text), 1):
         if count == max_terms:
-            rest = text[match.end():]
+            rest = text[match.end() :]
             return text[: match.end()] if _TERM.search(rest) else text
     return text
 
