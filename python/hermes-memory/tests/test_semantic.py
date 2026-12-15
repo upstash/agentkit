@@ -254,7 +254,12 @@ def test_prefetch_injects_three_memories(hybrid_provider):
 
 
 def _lines(block):
-    return [line[2:] for line in block.splitlines() if line.startswith("- ")]
+    """Recalled texts without the `[saved YYYY-MM-DD]` provenance prefix."""
+    return [
+        re.sub(r"^\[saved [0-9-]+\] ", "", line[2:])
+        for line in block.splitlines()
+        if line.startswith("- ")
+    ]
 
 
 def test_prefetch_leaves_out_built_in_memory_mirrors(hybrid_provider):
