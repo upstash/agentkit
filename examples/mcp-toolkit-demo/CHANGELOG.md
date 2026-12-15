@@ -1,5 +1,12 @@
 # mcp-toolkit-demo
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [de86433]
+  - @upstash/mcp-toolkit@0.3.1
+
 ## 0.1.3
 
 ### Patch Changes
