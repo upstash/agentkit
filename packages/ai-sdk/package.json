@@ -54,7 +54,7 @@
     "@ai-sdk/openai": "^4.0.143",
     "@ai-sdk/provider": "^4.0.43",
     "@upstash/redis": "^1.41.0",
-    "ai": "7.1.17",
+    "ai": "7.1.18",
     "dotenv": "^16.4.5"
   },
   "peerDependencies": {
