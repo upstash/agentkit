@@ -75,10 +75,10 @@
   },
   "devDependencies": {
     "@tanstack/ai": "1.16.0",
-    "@tanstack/ai-mcp": "1.5.1",
+    "@tanstack/ai-mcp": "1.5.2",
     "@tanstack/ai-memory": "1.1.0",
     "@tanstack/ai-persistence": "1.2.0",
-    "@tanstack/ai-sandbox": "1.7.3",
+    "@tanstack/ai-sandbox": "1.7.4",
     "@upstash/blob": "0.0.7",
     "dotenv": "^16.4.5"
   },
