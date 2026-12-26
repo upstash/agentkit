@@ -8,12 +8,12 @@
     "start": "next start"
   },
   "dependencies": {
-    "@ai-sdk/openai": "^4.0.130",
-    "@ai-sdk/react": "^4.0.196",
+    "@ai-sdk/openai": "^4.0.144",
+    "@ai-sdk/react": "^4.0.216",
     "@upstash/agentkit-ai-sdk": "workspace:*",
     "@upstash/agentkit-sdk": "workspace:*",
     "@upstash/redis": "^1.41.0",
-    "ai": "7.1.1",
+    "ai": "7.1.20",
     "dotenv": "^16.4.5",
     "next": "16.2.9",
     "react": "19.2.6",
