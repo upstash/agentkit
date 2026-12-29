@@ -48,8 +48,8 @@ importers:
         specifier: ^4.0.145
         version: 4.0.145(zod@4.4.3)
       '@ai-sdk/react':
-        specifier: ^4.0.217
-        version: 4.0.217(react@19.2.6)(zod@4.4.3)
+        specifier: ^4.0.218
+        version: 4.0.218(react@19.2.6)(zod@4.4.3)
       '@upstash/agentkit-ai-sdk':
         specifier: workspace:*
         version: link:../../packages/ai-sdk
@@ -60,8 +60,8 @@ importers:
         specifier: ^1.41.0
         version: 1.41.0
       ai:
-        specifier: 7.1.21
-        version: 7.1.21(zod@4.4.3)
+        specifier: 7.1.22
+        version: 7.1.22(zod@4.4.3)
       dotenv:
         specifier: ^16.4.5
         version: 16.6.1
@@ -134,10 +134,10 @@ importers:
         version: 1.41.0
       '@vercel/connect':
         specifier: 2.9.1
-        version: 2.9.1(@ai-sdk/mcp@2.0.122(zod@4.4.3))(ai@7.1.21(zod@4.4.3))(eve@1.29.0(ai@7.1.21(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))
+        version: 2.9.1(@ai-sdk/mcp@2.0.122(zod@4.4.3))(ai@7.1.22(zod@4.4.3))(eve@1.30.0(ai@7.1.22(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))
       ai:
-        specifier: 7.1.21
-        version: 7.1.21(zod@4.4.3)
+        specifier: 7.1.22
+        version: 7.1.22(zod@4.4.3)
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -148,8 +148,8 @@ importers:
         specifier: 1.1.1
         version: 1.1.1(@types/react-dom@19.2.3(@types/react@19.2.15))(@types/react@19.2.15)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
       eve:
-        specifier: 1.29.0
-        version: 1.29.0(ai@7.1.21(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+        specifier: 1.30.0
+        version: 1.30.0(ai@7.1.22(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       lucide-react:
         specifier: 1.16.0
         version: 1.16.0(react@19.2.6)
@@ -216,13 +216,13 @@ importers:
         version: 1.41.0
       '@vercel/connect':
         specifier: 2.9.1
-        version: 2.9.1(@ai-sdk/mcp@2.0.122(zod@4.4.3))(ai@7.1.21(zod@4.4.3))(eve@1.29.0(ai@7.1.21(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))
+        version: 2.9.1(@ai-sdk/mcp@2.0.122(zod@4.4.3))(ai@7.1.22(zod@4.4.3))(eve@1.30.0(ai@7.1.22(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))
       ai:
-        specifier: 7.1.21
-        version: 7.1.21(zod@4.4.3)
+        specifier: 7.1.22
+        version: 7.1.22(zod@4.4.3)
       eve:
-        specifier: 1.29.0
-        version: 1.29.0(ai@7.1.21(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+        specifier: 1.30.0
+        version: 1.30.0(ai@7.1.22(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       zod:
         specifier: 4.4.3
         version: 4.4.3
@@ -283,8 +283,8 @@ importers:
         specifier: ^4.0.145
         version: 4.0.145(zod@4.4.3)
       '@ai-sdk/react':
-        specifier: ^4.0.217
-        version: 4.0.217(react@19.2.6)(zod@4.4.3)
+        specifier: ^4.0.218
+        version: 4.0.218(react@19.2.6)(zod@4.4.3)
       '@upstash/agentkit-resumable-stream':
         specifier: workspace:*
         version: link:../../packages/resumable-stream
@@ -292,8 +292,8 @@ importers:
         specifier: ^1.41.0
         version: 1.41.0
       ai:
-        specifier: 7.1.21
-        version: 7.1.21(zod@4.4.3)
+        specifier: 7.1.22
+        version: 7.1.22(zod@4.4.3)
       next:
         specifier: 16.2.9
         version: 16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
@@ -406,8 +406,8 @@ importers:
         specifier: ^4.0.43
         version: 4.0.43
       ai:
-        specifier: 7.1.21
-        version: 7.1.21(zod@4.4.3)
+        specifier: 7.1.22
+        version: 7.1.22(zod@4.4.3)
       dotenv:
         specifier: ^16.4.5
         version: 16.6.1
@@ -428,14 +428,14 @@ importers:
         specifier: ^1.41.0
         version: 1.41.0
       ai:
-        specifier: 7.1.21
-        version: 7.1.21(zod@4.4.3)
+        specifier: 7.1.22
+        version: 7.1.22(zod@4.4.3)
       dotenv:
         specifier: ^16.4.5
         version: 16.6.1
       eve:
-        specifier: 1.29.0
-        version: 1.29.0(ai@7.1.21(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+        specifier: 1.30.0
+        version: 1.30.0(ai@7.1.22(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
 
   packages/eve-extension:
     dependencies:
@@ -453,8 +453,8 @@ importers:
         specifier: 24.x
         version: 24.13.2
       eve:
-        specifier: 1.29.0
-        version: 1.29.0(ai@7.1.21(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+        specifier: 1.30.0
+        version: 1.30.0(ai@7.1.22(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -560,8 +560,8 @@ packages:
       zod:
         optional: true
 
-  '@ai-sdk/gateway@4.0.181':
-    resolution: {integrity: sha512-Tvpu09WFED/3klMW+eyeqZDZ1o34lMb+JOsL+amNBq/i4b0niSRCmjcC96+Uo6l6zdiYuM1z4chznbR2yujYRQ==}
+  '@ai-sdk/gateway@4.0.182':
+    resolution: {integrity: sha512-FXwlxw9eJyzua26fL/JGw71z/bunMIPO4gjtypjykPUHgyldMkCSNMTl+7lZs5ZWgt+fzQxKcVwtpVgEFi5yjw==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -588,8 +588,8 @@ packages:
     resolution: {integrity: sha512-DjOYOdZ3dzi5aexmgNpea2TXVOCFqgnfpMmOovSzo8QOXwVLHI4PiG6Xm6YPL283bcPzJ/lfv1QTtdD0HnzTmg==}
     engines: {node: '>=22'}
 
-  '@ai-sdk/react@4.0.217':
-    resolution: {integrity: sha512-dq4UwOP2O5Bo8DXtA4W5omexfhAj6Ly8sXSGk8Mpd394ezkTacARNVmIdIYOQn5Dm0lAgPxjiN8JiyybmOd39w==}
+  '@ai-sdk/react@4.0.218':
+    resolution: {integrity: sha512-V76JZ4vQRs749lPSAOQsQDkLgg89hNof3fIQDw6QncyjX8c8k5L/A2UzQFbPkz08aMooenCI/WZ6V3RkCXAjdA==}
     engines: {node: '>=22'}
     peerDependencies:
       react: ^18 || ~19.0.1 || ~19.1.2 || ^19.2.1
@@ -3200,8 +3200,8 @@ packages:
     engines: {node: '>=0.4.0'}
     hasBin: true
 
-  ai@7.1.21:
-    resolution: {integrity: sha512-g/Z7/Xsgf0fLOj0j13mjf2v2mzl43EqrOfzWyOlkFhtFTm05N6O/21vsxcZOzpoAJ5XRJwLL5He1xsOO5G4QfQ==}
+  ai@7.1.22:
+    resolution: {integrity: sha512-C62cmN5EzF84hgPZ/LQk6OA8b+IUqgmiYswnQ9aksJOcLLfVKqxI8qqYngR0eWcTkyC5TWx13+Wp+aOWhNvvmw==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -3692,8 +3692,8 @@ packages:
     resolution: {integrity: sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==}
     engines: {node: '>=0.10.0'}
 
-  eve@1.29.0:
-    resolution: {integrity: sha512-t5JisATGlfL8TWJyenxElAfXrP8Kqs0zJ9SUbMMpW/ji2sNAFwBPJkwXG6g6QGIRkZ66gIDPSdb1RndGUTDaJQ==}
+  eve@1.30.0:
+    resolution: {integrity: sha512-Bizhe+wsKyCpUZrQERtIO2hd6XxXj33WHslQ+FE0rFogVtonjJ3O9srix7CRKaUthl6wZPrJEP24lLLiI3CP+Q==}
     engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
@@ -5379,7 +5379,7 @@ snapshots:
     optionalDependencies:
       zod: 4.4.3
 
-  '@ai-sdk/gateway@4.0.181(zod@4.4.3)':
+  '@ai-sdk/gateway@4.0.182(zod@4.4.3)':
     dependencies:
       '@ai-sdk/provider': 4.0.43
       '@ai-sdk/provider-utils': 5.0.99(zod@4.4.3)
@@ -5412,12 +5412,12 @@ snapshots:
     dependencies:
       json-schema: 0.4.0
 
-  '@ai-sdk/react@4.0.217(react@19.2.6)(zod@4.4.3)':
+  '@ai-sdk/react@4.0.218(react@19.2.6)(zod@4.4.3)':
     dependencies:
       '@ai-sdk/mcp': 2.0.122(zod@4.4.3)
       '@ai-sdk/provider': 4.0.43
       '@ai-sdk/provider-utils': 5.0.99(zod@4.4.3)
-      ai: 7.1.21(zod@4.4.3)
+      ai: 7.1.22(zod@4.4.3)
       react: 19.2.6
       swr: 2.5.1(react@19.2.6)
       throttleit: 2.1.0
@@ -7725,13 +7725,13 @@ snapshots:
     dependencies:
       execa: 5.1.1
 
-  '@vercel/connect@2.9.1(@ai-sdk/mcp@2.0.122(zod@4.4.3))(ai@7.1.21(zod@4.4.3))(eve@1.29.0(ai@7.1.21(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))':
+  '@vercel/connect@2.9.1(@ai-sdk/mcp@2.0.122(zod@4.4.3))(ai@7.1.22(zod@4.4.3))(eve@1.30.0(ai@7.1.22(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6))':
     dependencies:
       '@vercel/oidc': 4.0.8
     optionalDependencies:
       '@ai-sdk/mcp': 2.0.122(zod@4.4.3)
-      ai: 7.1.21(zod@4.4.3)
-      eve: 1.29.0(ai@7.1.21(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
+      ai: 7.1.22(zod@4.4.3)
+      eve: 1.30.0(ai@7.1.22(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6)
 
   '@vercel/oidc@4.0.8':
     dependencies:
@@ -7792,9 +7792,9 @@ snapshots:
 
   acorn@8.17.0: {}
 
-  ai@7.1.21(zod@4.4.3):
+  ai@7.1.22(zod@4.4.3):
     dependencies:
-      '@ai-sdk/gateway': 4.0.181(zod@4.4.3)
+      '@ai-sdk/gateway': 4.0.182(zod@4.4.3)
       '@ai-sdk/provider': 4.0.43
       '@ai-sdk/provider-utils': 5.0.99(zod@4.4.3)
       zod: 4.4.3
@@ -8345,10 +8345,10 @@ snapshots:
 
   esutils@2.0.3: {}
 
-  eve@1.29.0(ai@7.1.21(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6):
+  eve@1.30.0(ai@7.1.22(zod@4.4.3))(next@16.2.9(@opentelemetry/api@1.9.1)(react-dom@19.2.6(react@19.2.6))(react@19.2.6))(react@19.2.6):
     dependencies:
       '@opentelemetry/api': 1.9.1
-      ai: 7.1.21(zod@4.4.3)
+      ai: 7.1.22(zod@4.4.3)
       nitro: 3.0.26122300
       rolldown: 1.6.0
       zod: 4.6.7
