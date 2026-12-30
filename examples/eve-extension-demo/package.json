@@ -18,8 +18,8 @@
     "@upstash/agentkit-eve-extension": "workspace:*",
     "@upstash/redis": "^1.41.0",
     "@vercel/connect": "2.9.1",
-    "ai": "7.1.22",
-    "eve": "1.30.0",
+    "ai": "7.1.23",
+    "eve": "1.31.0",
     "zod": "4.4.3"
   },
   "devDependencies": {
