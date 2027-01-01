@@ -19,7 +19,7 @@
     "@upstash/redis": "^1.41.0",
     "@vercel/connect": "2.9.1",
     "ai": "7.1.23",
-    "eve": "1.32.0",
+    "eve": "1.33.0",
     "zod": "4.4.3"
   },
   "devDependencies": {
